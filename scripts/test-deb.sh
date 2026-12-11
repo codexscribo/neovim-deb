@@ -58,7 +58,15 @@ dpkg -s neovim-runtime | grep -q "^Status: install ok installed" || fail "dpkg s
 
 echo "==> Verifying package ownership boundary"
 dpkg -S /usr/share/man/man1/nvim.1.gz | grep -q "^neovim-runtime:" || fail "man page is not owned by neovim-runtime"
-dpkg -S /usr/share/applications/nvim.desktop | grep -q "^neovim-runtime:" || fail "desktop file is not owned by neovim-runtime"
+desktop_file=""
+for candidate in /usr/share/applications/org.neovim.nvim.desktop /usr/share/applications/nvim.desktop; do
+  if [[ -f "$candidate" ]]; then
+    desktop_file="$candidate"
+    break
+  fi
+done
+[[ -n "$desktop_file" ]] || fail "desktop file not installed"
+dpkg -S "$desktop_file" | grep -q "^neovim-runtime:" || fail "desktop file is not owned by neovim-runtime"
 
 echo "==> Uninstalling neovim (neovim-runtime should remain)"
 apt-get remove -y neovim || fail "apt-get remove neovim"
